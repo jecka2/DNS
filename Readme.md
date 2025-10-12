@@ -61,6 +61,18 @@ PING web1.dns.lab (192.168.50.15) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.107/0.169/0.315/0.078 ms
 [vagrant@client ~]$ ping web2.dns.lab
 ping: web2.dns.lab: Name or service not known
+
+vagrant@ns01 ~]$ sudo sestatus
+SELinux status:                 enabled
+SELinuxfs mount:                /sys/fs/selinux
+SELinux root directory:         /etc/selinux
+Loaded policy name:             targeted
+Current mode:                   enforcing
+Mode from config file:          enforcing
+Policy MLS status:              enabled
+Policy deny_unknown status:     allowed
+Memory protection checking:     actual (secure)
+Max kernel policy version:      33
 ```
 
 #####  Проверка работы на клиентской машине 2
@@ -87,5 +99,17 @@ PING web1.dns.lab (192.168.50.15) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.597/0.890/1.358/0.334 ms
 [vagrant@client2 ~]$ ping www.newdns.lab
 ping: www.newdns.lab: Name or service not known
+
+[vagrant@ns02 ~]$ sestatus
+SELinux status:                 enabled
+SELinuxfs mount:                /sys/fs/selinux
+SELinux root directory:         /etc/selinux
+Loaded policy name:             targeted
+Current mode:                   enforcing
+Mode from config file:          enforcing
+Policy MLS status:              enabled
+Policy deny_unknown status:     allowed
+Memory protection checking:     actual (secure)
+Max kernel policy version:      33
 
 ```
