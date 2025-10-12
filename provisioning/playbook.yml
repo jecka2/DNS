@@ -2,19 +2,18 @@
 - hosts: all
   become: yes
   tasks:
+  
+- hosts: ns01
+  become: yes
+  tasks:
   - name: install packages
     yum: name={{ item }} state=latest 
     with_items:
       - bind
       - bind-utils
-      
-
+      - nano 
   - name: copy transferkey to all servers and the client
     copy: src=named.zonetransfer.key dest=/etc/named.zonetransfer.key owner=root group=named mode=0644
-
-- hosts: ns01
-  become: yes
-  tasks:
   - name: copy named.conf
     copy: src=master-named.conf dest=/etc/named.conf owner=root group=named mode=0640
   - name: copy zones
@@ -24,16 +23,38 @@
       - named.newdns.lab
   - name: copy resolv.conf to the servers
     copy: src=servers-resolv.conf dest=/etc/resolv.conf owner=root group=root mode=0644
-  
+  - name: Add firewall rule to servers
+    ansible.posix.firewalld: 
+     port: 53/tcp
+     zone: public
+     state: enabled
+     permanent: true
+     immediate: true 
+  - name: add firewall rule to servers
+    ansible.posix.firewalld: 
+     port: 53/udp 
+     zone: public 
+     state: enabled 
+     permanent: true 
+     immediate: true 
   - name: set /etc/named permissions
     file: path=/etc/named owner=root group=named mode=0670
-
+  - name: ensure firewalld is running and enabled
+    service: name=firewalld state=restarted enabled=yes 
   - name: ensure named is running and enabled
     service: name=named state=restarted enabled=yes
 
 - hosts: ns02
   become: yes
   tasks:
+  - name: install packages
+    yum: name={{ item }} state=latest 
+    with_items:
+      - bind
+      - bind-utils
+      - nano
+  - name: copy transferkey to all servers and the client
+    copy: src=named.zonetransfer.key dest=/etc/named.zonetransfer.key owner=root group=named mode=0644
   - name: copy named.conf
     copy: src=slave-named.conf dest=/etc/named.conf owner=root group=named mode=0640
   - name: copy resolv.conf to the servers
@@ -41,9 +62,24 @@
 
   - name: set /etc/named permissions
     file: path=/etc/named owner=root group=named mode=0670
-
+  - name: add firewall rule to servers
+    ansible.posix.firewalld: 
+      port: 53/tcp
+      zone: public
+      state: enabled
+      permanent: true
+      immediate: true 
+  - name: add firewall rule to servers
+    ansible.posix.firewalld:
+     port: 53/udp 
+     zone: public
+     state: enabled
+     permanent: true
+     immediate: true 
   - name: ensure named is running and enabled
     service: name=named state=restarted enabled=yes
+  - name: ensure firewalld is running and enabled
+    service: name=firewalld state=restarted enabled=yes  
     
 - hosts: client
   become: yes
